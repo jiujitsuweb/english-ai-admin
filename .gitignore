@@ -1,0 +1,10 @@
+node_modules/
+.env
+.DS_Store
+
+# Manter arquivos TXT de dados
+!dados/*.txt
+
+# Não enviar arquivos de mídia
+public/uploads/*
+!public/uploads/.gitkeep
