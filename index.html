@@ -344,6 +344,142 @@ skinBtn.style.border = 'none';
 skinBtn.style.padding = '5px 10px';      
 skinBtn.style.borderRadius = '4px';      
 footer.appendChild(skinBtn);   
-</script>  </body>
 
+<style>
+#admin-login {
+  position:fixed;
+  inset:0;
+  background:#0f172a;
+  z-index:10000;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+#admin-login .admin-box {
+  background:#1e293b;
+  padding:25px;
+  border-radius:12px;
+  width:100%;
+  max-width:350px;
+  color:white;
+  text-align:center;
+}
+#admin-login input {
+  width:100%;
+  padding:12px;
+  margin:15px 0;
+  border-radius:6px;
+  border:1px solid #334155;
+}
+#admin-login button {
+  padding:12px;
+  border:0;
+  border-radius:6px;
+  background:#10b981;
+  color:white;
+  width:100%;
+}
+#admin-diagnostic {
+  display:none;
+  position:fixed;
+  inset:0;
+  overflow:auto;
+  z-index:10001;
+  background:#0f172a;
+  color:white;
+  padding:20px;
+  font-family:Arial;
+}
+#admin-diagnostic pre {
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  background:#1e293b;
+  padding:15px;
+  border-radius:8px;
+}
+</style>
+
+<button onclick="abrirAdmin()" style="
+position:fixed;top:10px;right:10px;
+z-index:9998;padding:10px;background:#334155;
+color:white;border:0;border-radius:6px;">
+ADMIN
+</button>
+
+<div id="admin-login">
+  <div class="admin-box">
+    <h2>🔐 ADMIN</h2>
+    <p>Área administrativa</p>
+    <input id="admin-password" type="password"
+    placeholder="Digite a senha">
+    <button onclick="entrarAdmin()">Entrar</button>
+    <p id="admin-error"></p>
+    <button onclick="fecharAdmin()" style="margin-top:10px;background:#ef4444">
+      Voltar
+    </button>
+  </div>
+</div>
+
+<div id="admin-diagnostic">
+  <h2>📊 Diagnóstico ADMIN</h2>
+  <p>Dados técnicos do armazenamento deste navegador.</p>
+  <pre id="diagnostic-content"></pre>
+  <button onclick="fecharPainel()" style="
+  padding:12px;background:#ef4444;color:white;border:0;
+  border-radius:6px;margin-top:15px;">
+  Fechar painel
+  </button>
+</div>
+
+<script>
+function abrirAdmin() {
+  document.getElementById('admin-login').style.display='flex';
+}
+
+function fecharAdmin() {
+  document.getElementById('admin-login').style.display='none';
+}
+
+function fecharPainel() {
+  document.getElementById('admin-diagnostic').style.display='none';
+}
+
+function entrarAdmin() {
+  const senha = document.getElementById('admin-password').value;
+
+  if(senha !== '1234') {
+    document.getElementById('admin-error').textContent='Senha incorreta!';
+    return;
+  }
+
+  const dados = JSON.parse(
+    localStorage.getItem('admin_data') || '{}'
+  );
+
+  const resumo = {};
+
+  Object.keys(dados).forEach(chave => {
+    const valor = dados[chave];
+
+    if(Array.isArray(valor)) {
+      resumo[chave] = valor.length + ' registros';
+    } else if(valor && typeof valor === 'object') {
+      resumo[chave] = 'Informações disponíveis';
+    } else {
+      resumo[chave] = 'Campo disponível';
+    }
+  });
+
+  document.getElementById('diagnostic-content').textContent =
+    'Armazenamento encontrado: ' +
+    (localStorage.getItem('admin_data') ? 'SIM' : 'NÃO') +
+    '\n\nCategorias e quantidades:\n' +
+    JSON.stringify(resumo, null, 2);
+
+  fecharAdmin();
+  document.getElementById('admin-diagnostic').style.display='block';
+}
+</script>
+</body>
 </html>
